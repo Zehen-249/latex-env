@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "osdag-latex-env"
+dynamic = ["version"]   # from the git tag, via setuptools-scm
+description = "Self-contained LaTeX runtime and Python API for Osdag"
+requires-python = ">=3.10"
+authors = [
+    { name = "Osdag Team" }
+]
+
+[tool.setuptools_scm]
+# Tag v1.2.0 -> version 1.2.0. Between tags: 1.2.1.devN, without the +hash suffix, which conda does not accept in a version.
+local_scheme = "no-local-version"
+
+[tool.setuptools]
+packages = ["osdag_latex_env"]

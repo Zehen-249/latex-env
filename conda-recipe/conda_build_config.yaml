@@ -1,0 +1,5 @@
+# One package per Python version, because the module installs into that
+# version's site-packages. These are the versions osdag-core supports.
+python:
+  - "3.11"
+  - "3.12"

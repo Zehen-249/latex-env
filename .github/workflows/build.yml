@@ -1,0 +1,86 @@
+name: build
+
+# Runs when a tag like v1.1.0 is pushed:
+#   1. build + test-compile the TeX bundle on five platforms (build.sh)
+#   2. build the conda package from it on each platform, install it into a clean
+#      environment and compile test.tex with it; any failure stops here, before publishing
+#   3. publish a GitHub Release with every .conda file
+#   4. upload the same files to the test-osdag channel on anaconda.org, if the
+#      ANACONDA_TOKEN secret is set
+# "Run workflow" in the Actions tab does steps 1-2 only, as a dry run.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    subdir: linux-64 }
+          - { os: ubuntu-24.04-arm, subdir: linux-aarch64 }
+          - { os: macos-15-intel,   subdir: osx-64 }
+          - { os: macos-latest,     subdir: osx-arm64 }
+          - { os: windows-latest,   subdir: win-64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45   # tlmgr has no stall timeout if a CTAN mirror hangs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # setuptools-scm needs the tags
+      - name: Build and test the TeX bundle
+        run: bash build.sh && rm -rf build
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+      - name: Build and test the conda package
+        run: |
+          conda install -y -n base conda-build setuptools-scm
+          # the version, from the git tag (v1.2.0 -> 1.2.0); meta.yaml and pip both read this
+          export SETUPTOOLS_SCM_PRETEND_VERSION=$(conda run -n base python -m setuptools_scm | tr -d '\r')
+          echo "version: $SETUPTOOLS_SCM_PRETEND_VERSION"
+          conda config --set conda_build.pkg_format 2   # .conda, not .tar.bz2
+          conda build conda-recipe --output-folder conda-out
+          mkdir -p pkgs/${{ matrix.subdir }}
+          cp conda-out/${{ matrix.subdir }}/osdag_latex_env-*.conda pkgs/${{ matrix.subdir }}/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.subdir }}
+          path: pkgs/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANACONDA_TOKEN: ${{ secrets.ANACONDA_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4   # for RELEASE_NOTES.md
+      - uses: actions/download-artifact@v4
+        with:
+          path: pkgs
+          merge-multiple: true
+      - name: GitHub Release with every .conda file
+        shell: bash
+        run: |
+          # Conda file names don't include the platform and release assets need unique
+          # names, so prefix each with its platform: linux-64_osdag_latex_env-1.1.0-py311_0.conda
+          mkdir release
+          for f in pkgs/*/*.conda; do
+            cp "$f" "release/$(basename "$(dirname "$f")")_$(basename "$f")"
+          done
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file RELEASE_NOTES.md
+      - name: Upload to anaconda.org
+        if: env.ANACONDA_TOKEN != ''
+        shell: bash
+        run: pipx run --spec anaconda-client anaconda -t "$ANACONDA_TOKEN" upload -u test-osdag --skip-existing pkgs/*/*.conda

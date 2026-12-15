@@ -1,0 +1,49 @@
+# TeX Live packages bundled for Osdag reports, one per line.
+#
+# To add a package:
+#   1. Add its TeX Live name on a new line below.
+#   2. Add \usepackage{...} for it to test.tex, so the build proves it loads.
+#   3. Commit and push a new tag (git tag v1.1.0 && git push --tags) to publish a release.
+#
+# The TeX Live name is not always the .sty name (tabularx.sty is in "tools").
+# To look one up:  tlmgr search --global --file "/tabularx.sty"
+# or search the file name on https://ctan.org. If the build fails with
+# "File `foo.sty' not found", foo is a dependency: look it up the same way and add it.
+
+# engine, format and fonts
+latex-bin
+lm
+ec             # metrics for [T1]{fontenc}, which PyLaTeX loads before lmodern
+amsfonts
+
+# loaded by Osdag / PyLaTeX
+amsmath
+graphics
+graphics-cfg
+graphics-def
+geometry
+tools          # tabularx, longtable, array
+needspace
+lastpage
+multirow
+xcolor
+colortbl
+fancyhdr
+tabu
+varwidth
+ltablex
+caption        # subcaption
+pgf            # tikz
+pgfplots
+
+# dependencies of the above
+iftex
+epstopdf-pkg
+infwarerr
+grfext
+kvoptions
+kvsetkeys
+kvdefinekeys
+pdftexcmds
+ltxcmds
+etoolbox

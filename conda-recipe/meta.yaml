@@ -1,0 +1,53 @@
+# Build with:
+#   bash build.sh
+#   export SETUPTOOLS_SCM_PRETEND_VERSION=$(python -m setuptools_scm)
+#   conda build conda-recipe
+# build.sh must run first: it produces dist/osdag-latex-*.tar.xz, which this recipe unpacks.
+# The version comes from the git tag: setuptools-scm computes it once, and that one value
+# is used here and by the pip install below (conda's build copy has no .git to read).
+{% set version = environ['SETUPTOOLS_SCM_PRETEND_VERSION'] %}
+
+package:
+  name: osdag_latex_env
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  # The TeX binaries are self-contained; keep conda-build from rewriting them.
+  binary_relocation: false
+  detect_binary_files_with_prefix: false
+  script_env:
+    - SETUPTOOLS_SCM_PRETEND_VERSION
+  script:
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+    - {{ PYTHON }} conda-recipe/install_tex.py
+
+requirements:
+  host:
+    - python
+    - pip
+    - setuptools
+    - setuptools-scm
+  run:
+    - python
+
+test:
+  source_files:
+    - test.tex
+  commands:
+    # bin_dir is only set when the bundled TeX tree is found (not a system pdflatex)
+    - python -c "from osdag_latex_env import OsdagLatexEnv as E; e = E(); assert e.bin_dir and e.available"
+    # Compile the sample report with the pdflatex from the installed package. A failure
+    # here fails the build job, so nothing is released or uploaded.
+    - python -c "import subprocess; from osdag_latex_env import OsdagLatexEnv as E; subprocess.run([str(E().pdflatex), '-interaction=nonstopmode', '-halt-on-error', 'test.tex'], check=True)"
+
+about:
+  summary: Self-contained cross-platform LaTeX toolchain for Osdag
+  license: LGPL-3.0-only
+  license_family: LGPL
+  home: https://osdag.fossee.in
+  dev_url: https://github.com/osdag-admin/osdag-latex-env
+  doc_url: https://github.com/osdag-admin/osdag-latex-env
