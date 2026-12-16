@@ -30,12 +30,6 @@ multirow
 xcolor
 colortbl
 fancyhdr
-tabu
-varwidth
-ltablex
-caption        # subcaption
-pgf            # tikz
-pgfplots
 
 # dependencies of the above
 iftex

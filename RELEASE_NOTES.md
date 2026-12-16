@@ -22,19 +22,17 @@ reports use.
 - Engine: `pdflatex` only.
 - Fonts: Latin Modern and Computer Modern (Type 1).
 - Packages: `amsmath`, `graphicx`, `geometry`, `tabularx`, `longtable`, `multirow`,
-  `xcolor`, `colortbl`, `fancyhdr`, `lastpage`, `needspace`, `caption`/`subcaption`,
-  `tikz`, `pgfplots`, `tabu`, `ltablex`, and their dependencies. The full list is in
-  `packages.txt`.
+  `xcolor`, `colortbl`, `fancyhdr`, `lastpage`, `parskip`, `needspace`, and their
+  dependencies. The full list is in `packages.txt`.
 
 ### Breaking changes
 
 - **XeLaTeX, LuaLaTeX, BibTeX/Biber and `latexindent` are no longer bundled.** Reports
   must compile with `pdflatex`.
 - **Packages and fonts outside the list above are gone** (for example `beamer`,
-  `biblatex`, `koma-script`, `memoir`, `fontspec`, OpenType fonts). A document that needs
-  one will fail with "File ... not found".
-- **`longtabu` does not work** with the current LaTeX kernel. Use `longtable`, which is
-  what Osdag's reports already use.
+  `biblatex`, `koma-script`, `memoir`, `fontspec`, `tikz`, `pgfplots`, `tabu`,
+  `subcaption`, OpenType fonts). A document that needs one will fail with
+  "File ... not found".
 - **The executables folder is named per platform** (`bin/windows`, `bin/x86_64-linux`,
   `bin/universal-darwin`, ...). Use `OsdagLatexEnv().pdflatex` rather than a hard-coded
   path.

@@ -8,7 +8,8 @@
 \usepackage{lastpage}
 \usepackage{parskip}
 \usepackage[top=5cm,hmargin=2cm,headheight=100pt,footskip=100pt,bottom=5cm]{geometry}
-\usepackage{amsmath,graphicx,needspace,longtable,tabu,tabularx,multirow,xcolor,fancyhdr,subcaption,pgfplots}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,graphicx,needspace,longtable,tabularx,multirow,fancyhdr}
 \pagestyle{fancy}
 \fancyfoot[C]{Page \thepage\ of \pageref{LastPage}}
 \begin{document}
@@ -17,10 +18,8 @@
 \textbf{Bold} \textit{italic} \texttt{mono} \textcolor{red}{red} \needspace{2\baselineskip}
 $\sqrt{f_y/\gamma_{m0}} \leq \sum \alpha$
 \begin{align*} V_{dsb} &= \frac{f_u\, n_n A_{nb}}{\sqrt{3}\,\gamma_{mb}} \end{align*}
-\begin{tabularx}{\textwidth}{|X|X|} \hline a & \multirow{2}{*}{b} \\ c & \\ \hline \end{tabularx}
+\begin{tabularx}{\textwidth}{|X|X|} \hline a & \multirow{2}{*}{b} \\ \cellcolor{yellow}c & \\ \hline \end{tabularx}
 {\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{5cm}|p{2.5cm}|p{1.5cm}|p{3cm}|p{3.5cm}|} \hline a & b & c & d & \multicolumn{1}{c|}{e} \\ \hline \end{longtable}}
-\begin{figure}[h]\begin{subfigure}{0.5\textwidth}
-\begin{tikzpicture}\begin{axis}\addplot coordinates {(0,0) (1,1)};\end{axis}\end{tikzpicture}
-\caption{plot}\end{subfigure}\end{figure}
+\begin{figure}[h]\centering\rule{4cm}{2cm}\caption{figure}\end{figure}
 \end{document}

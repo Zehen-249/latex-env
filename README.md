@@ -89,8 +89,8 @@ The runtime is deliberately minimal:
 - **Engine:** `pdflatex` only. No XeLaTeX, LuaLaTeX, BibTeX or Biber.
 - **Fonts:** Latin Modern (the PyLaTeX default) and Computer Modern.
 - **Packages:** those listed in [`packages.txt`](packages.txt), which cover `amsmath`,
-  `graphicx`, `geometry`, `tabularx`, `longtable`, `multirow`, `xcolor`, `fancyhdr`,
-  `lastpage`, `subcaption`, `tikz` and `pgfplots`.
+  `graphicx`, `geometry`, `tabularx`, `longtable`, `multirow`, `xcolor`, `colortbl`,
+  `fancyhdr`, `lastpage`, `parskip` and `needspace`. TikZ and pgfplots are not included.
 
 A document that loads anything else stops with `File '...' not found`. If your software
 needs another package, open an issue or a pull request adding it to `packages.txt`.
