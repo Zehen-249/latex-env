@@ -24,6 +24,7 @@ graphics-def
 geometry
 tools          # tabularx, longtable, array
 needspace
+parskip        # loaded by PyLaTeX for Document(indent=False)
 lastpage
 multirow
 xcolor
