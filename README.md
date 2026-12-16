@@ -50,7 +50,7 @@ from osdag_latex_env import OsdagLatexEnv
 
 latex = OsdagLatexEnv()
 if not latex.available:
-    raise RuntimeError("LaTeX runtime not found. Install osdag_latex_env.")
+    raise RuntimeError("LaTeX runtime not found. Install osdag-latex-env.")
 ```
 
 | Attribute | Meaning |

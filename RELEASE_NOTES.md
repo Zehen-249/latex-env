@@ -40,9 +40,9 @@ reports use.
 ### Installing
 
 The `.conda` files attached to this release are prefixed with their platform, for example
-`win-64_osdag_latex_env-<version>-py312_0.conda`. Download the one for your platform and
+`win-64_osdag-latex-env-<version>-py312_0.conda`. Download the one for your platform and
 Python version, remove the `win-64_` style prefix from the file name, and run
-`conda install ./osdag_latex_env-<version>-py312_0.conda`.
+`conda install ./osdag-latex-env-<version>-py312_0.conda`.
 
 ### For maintainers
 

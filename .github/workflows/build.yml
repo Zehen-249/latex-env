@@ -48,7 +48,7 @@ jobs:
           conda config --set conda_build.pkg_format 2   # .conda, not .tar.bz2
           conda build conda-recipe --output-folder conda-out
           mkdir -p pkgs/${{ matrix.subdir }}
-          cp conda-out/${{ matrix.subdir }}/osdag_latex_env-*.conda pkgs/${{ matrix.subdir }}/
+          cp conda-out/${{ matrix.subdir }}/osdag-latex-env-*.conda pkgs/${{ matrix.subdir }}/
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.subdir }}
@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           # Conda file names don't include the platform and release assets need unique
-          # names, so prefix each with its platform: linux-64_osdag_latex_env-1.1.0-py311_0.conda
+          # names, so prefix each with its platform: linux-64_osdag-latex-env-1.1.0-py311_0.conda
           mkdir release
           for f in pkgs/*/*.conda; do
             cp "$f" "release/$(basename "$(dirname "$f")")_$(basename "$f")"
