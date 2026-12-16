@@ -1,99 +1,100 @@
 # osdag-latex-env
 
-A small, self-contained LaTeX runtime for [Osdag](https://osdag.fossee.in)'s PDF design
-reports, shipped as a conda package. It contains `pdflatex` and only the LaTeX packages
-the reports use, so Osdag users do not need to install TeX themselves.
+A small LaTeX runtime for [Osdag](https://osdag.fossee.in), packaged for conda. It gives
+an application a working `pdflatex` for generating PDF reports, so its users do not have
+to install TeX themselves.
 
-Supported platforms: `linux-64`, `linux-aarch64`, `osx-64`, `osx-arm64`, `win-64`.
+Available for Linux (x86_64, ARM64), macOS (Intel, Apple Silicon) and Windows, on
+Python 3.11 and 3.12.
 
-## Using it
+## Install
 
-Install the `.conda` file for your platform from the
-[Releases](../../releases) page, then locate `pdflatex` from Python:
+```sh
+conda install -c osdag osdag-latex-env
+```
+
+## Quick start
 
 ```python
 from osdag_latex_env import OsdagLatexEnv
 
-env = OsdagLatexEnv()
-if env.available:
-    print(env.pdflatex)   # full path to the bundled pdflatex
+latex = OsdagLatexEnv()
+if latex.available:
+    print(latex.pdflatex)   # path to the bundled pdflatex
 ```
 
-With PyLaTeX:
+## Using it in your software
+
+### 1. Declare the dependency
+
+In an `environment.yml`:
+
+```yaml
+channels:
+  - osdag
+  - conda-forge
+dependencies:
+  - osdag-latex-env
+```
+
+In a conda recipe, add `osdag-latex-env` under `requirements: run:`.
+
+### 2. Find pdflatex at runtime
+
+Create `OsdagLatexEnv()` in the same conda environment the package is installed in; it
+looks inside that environment. Check `available` before generating a report, so you can
+show a clear message instead of a failed compile:
 
 ```python
-doc.generate_pdf("report", compiler=str(env.pdflatex), clean_tex=False)
+from osdag_latex_env import OsdagLatexEnv
+
+latex = OsdagLatexEnv()
+if not latex.available:
+    raise RuntimeError("LaTeX runtime not found. Install osdag_latex_env.")
 ```
 
-| Attribute | What it is |
+| Attribute | Meaning |
 |---|---|
-| `env.available` | `True` if a working `pdflatex` was found |
-| `env.pdflatex` | Path to `pdflatex`; falls back to one on `PATH` if the bundle is missing |
-| `env.bin_dir` | Folder with the bundled executables, or `None` if the bundle is missing |
-| `env.tex_root` | Root of the bundled TeX tree (`<env>/share/osdag_latex_env`, under `Library/` on Windows) |
+| `available` | `True` if a working `pdflatex` was found |
+| `pdflatex` | Path to `pdflatex`. Falls back to one on `PATH` if the bundle is missing |
+| `bin_dir` | Folder of the bundled executables, or `None` if the bundle is missing |
+| `tex_root` | Root folder of the bundled TeX files, or `None` |
 
-## What is in the bundle
+You do not need to change `PATH` or set any `TEX*` environment variables; the bundled
+`pdflatex` finds its own files.
 
-- Engine: `pdflatex` only. No XeLaTeX, LuaLaTeX or Biber.
-- Fonts: Latin Modern and Computer Modern.
-- Packages: those listed in [`packages.txt`](packages.txt).
+### 3. Compile
 
-A document that needs anything else fails with `File '...' not found`.
+With [PyLaTeX](https://jeltef.github.io/PyLaTeX/), pass the path as the compiler:
 
-## Adding a LaTeX package
-
-1. Add its TeX Live name on a new line in [`packages.txt`](packages.txt).
-2. Add a `\usepackage{...}` line for it to [`test.tex`](test.tex), so the build proves it loads.
-3. Release a new version (below).
-
-The TeX Live name is not always the `.sty` name (`tabularx.sty` is in `tools`). Look one up
-with `tlmgr search --global --file "/tabularx.sty"` or on [ctan.org](https://ctan.org).
-
-## Building locally
-
-Needs `bash`, `curl`, `tar` with xz support, and (on Linux/macOS) `perl`. On Windows, run
-it from Git Bash.
-
-```sh
-bash build.sh
+```python
+doc.generate_pdf("report", compiler=str(latex.pdflatex), clean_tex=False)
 ```
 
-This downloads TinyTeX-0, installs the packages, strips what `pdflatex` does not read,
-writes `dist/osdag-latex-<os>-<arch>.tar.xz`, then unpacks that archive elsewhere and
-compiles `test.tex` with it.
+For a `.tex` file you wrote yourself, call it directly. Run it twice if the document uses
+cross-references or "page X of Y":
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `TINYTEX_VERSION` | empty (latest daily) | Pin the TinyTeX base, e.g. `2026.12.04` |
-| `TEXLIVE_REPO` | `ctan` | Package mirror. If the automatic one is slow or stalls, name one, e.g. `https://mirror.niser.ac.in/ctan/systems/texlive/tlnet` |
+```python
+import subprocess
 
-To build the conda package afterwards (needs `conda-build` and `setuptools-scm`):
-
-```sh
-export SETUPTOOLS_SCM_PRETEND_VERSION=$(python -m setuptools_scm)
-conda build conda-recipe
+cmd = [str(latex.pdflatex), "-interaction=nonstopmode", "-halt-on-error", "report.tex"]
+for _ in range(2):
+    subprocess.run(cmd, cwd="output_folder", check=True)
 ```
 
-## Releasing
+### What your documents can use
 
-1. Update [`RELEASE_NOTES.md`](RELEASE_NOTES.md); it becomes the text of the GitHub Release.
-2. Tag and push:
+The runtime is deliberately minimal:
 
-   ```sh
-   git tag v1.2.0
-   git push origin v1.2.0
-   ```
+- **Engine:** `pdflatex` only. No XeLaTeX, LuaLaTeX, BibTeX or Biber.
+- **Fonts:** Latin Modern (the PyLaTeX default) and Computer Modern.
+- **Packages:** those listed in [`packages.txt`](packages.txt), which cover `amsmath`,
+  `graphicx`, `geometry`, `tabularx`, `longtable`, `multirow`, `xcolor`, `fancyhdr`,
+  `lastpage`, `subcaption`, `tikz` and `pgfplots`.
 
-The [workflow](.github/workflows/build.yml) then, on all five platforms, builds the bundle,
-builds the conda package, and compiles `test.tex` with the installed package. If every
-platform passes, it publishes a GitHub Release with the `.conda` files and, when the
-`ANACONDA_TOKEN` repository secret is set, uploads them to the `test-osdag` channel on
-anaconda.org.
-
-The version comes from the tag (`v1.2.0` gives `1.2.0`); there is no version number to edit.
-"Run workflow" in the Actions tab does a dry run without publishing.
+A document that loads anything else stops with `File '...' not found`. If your software
+needs another package, open an issue or a pull request adding it to `packages.txt`.
 
 ## Licence
 
-The Python module is LGPL-3.0-only. The bundled TeX Live components keep their own
-licences; see `LICENSE.TL` and `LICENSE.CTAN` inside the bundle.
+LGPL-3.0-only. The bundled TeX Live components keep their own licences.
